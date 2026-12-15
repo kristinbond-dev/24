@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make 24 training camp</title>
+<meta name="claude:search" content="An interactive 24 game trainer for 4th graders preparing for a math competition. Players tap number tiles and operation buttons to combine four numbers into 24 across levelled rounds, a timed lightning round, a partner-number speed drill, a card checker, and advanced training with fraction cards, other targets, a no-hint gauntlet and an impossible-card drill. Bright yellow, blue and pink game card look with strategy tricks and a competition-day plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#16142b);--ink:light-dark(#1d1a2f,#fff6d6);--blue:light-dark(#2448d8,#7d95ff);--pink:light-dark(#d42a62,#ff7aa2);--card:light-dark(#ffffff,#24214a);--soft:light-dark(#fff4c7,#1d1b3a);--line:light-dark(#1d1a2f,#4a4588);--mute:light-dark(#4a4560,#c9c2e8);--good:light-dark(#11834f,#5fe0a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0 0 .3em}
+h2{font-size:clamp(30px,5vw,46px)}h3{font-size:24px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.btn{min-height:46px;padding:8px 18px;border-radius:14px;border:3px solid var(--line);background:var(--card);font-weight:800;box-shadow:0 4px 0 var(--line);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.go{background:var(--blue);color:#fff;border-color:var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:var(--bg)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:60px}
+.logo{font:800 26px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px;flex:none}
+.logo b{background:var(--pink);color:#fff;border-radius:10px;padding:0 8px}
+.top nav{display:flex;gap:18px;font-weight:800}
+.top nav a{color:inherit;text-decoration:none;white-space:nowrap;padding:8px 0}
+.top nav a:hover{text-decoration:underline}
+@media(min-width:900px){.top{position:sticky;top:0;z-index:5}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="logo"><b>24</b> Make 24</div>
+  <nav class="scroll" aria-label="Sections"><a href="#play">Play rounds</a><a href="#tricks">Tricks</a><a href="#plan">Game-day plan</a><a href="#pop">Partner Pop</a><a href="#adv">Advanced</a><a href="#check">Check a card</a></nav>
+</div></header>
+
+<style>
+#play{padding:28px 0 48px}
+.intro{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 28px;margin-bottom:18px}
+.intro h1{font-size:clamp(34px,6vw,52px)}
+.intro p{margin:0;max-width:60ch;font-weight:700}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.chip{min-height:48px;padding:6px 14px;border-radius:999px;border:3px solid var(--line);background:var(--card);font-weight:800;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
+.chip small{font-weight:700;color:var(--mute);font-size:13px}
+.chip.advchip{border-color:var(--pink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] small{color:var(--bg)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-weight:800;margin-bottom:12px}
+.bar .pill{background:var(--card);border:3px solid var(--line);border-radius:12px;padding:2px 12px}
+.dots{display:flex;gap:6px}
+.dots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--line);background:var(--card)}
+.dots i.win{background:var(--good)}.dots i.skip{background:var(--pink)}.dots i.now{background:var(--blue)}
+.card{position:relative;width:min(100%,440px);aspect-ratio:1;margin:0 auto;background:var(--card);border:4px solid var(--line);border-radius:28px;box-shadow:0 8px 0 var(--line)}
+.card::before{content:"";position:absolute;inset:22%;border:4px solid var(--blue);border-radius:18px;transform:rotate(45deg);opacity:.25}
+.mid{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(40px,10vw,64px) "Baloo 2",sans-serif;color:var(--pink);opacity:.9;pointer-events:none}
+.slot{position:absolute;width:27%;aspect-ratio:1;border-radius:50%;border:4px solid var(--line);background:var(--soft);font:800 clamp(26px,7vw,46px) "Baloo 2",sans-serif;display:grid;place-items:center;transition:transform .12s,background .12s}
+.slot.p0{left:50%;top:5%;translate:-50% 0}.slot.p1{right:5%;top:50%;translate:0 -50%}.slot.p2{left:50%;bottom:5%;translate:-50% 0}.slot.p3{left:5%;top:50%;translate:0 -50%}
+.slot.made{background:light-dark(#d9e1ff,#33307a)}
+.slot.sel{background:var(--blue);color:#fff;transform:scale(1.08)}
+.slot.empty{border-style:dashed;background:transparent;opacity:.35;cursor:default}
+.slot.win{background:var(--good);color:#fff;animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.25)}}
+.endpanel{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--card);border-radius:24px}
+.stars{font:800 44px "Baloo 2",sans-serif;color:var(--pink);letter-spacing:4px}
+.stars span{opacity:.2}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.op{min-height:64px;font:800 34px "Baloo 2",sans-serif;border-radius:16px;border:3px solid var(--line);background:var(--card);box-shadow:0 4px 0 var(--line)}
+.op[aria-pressed=true]{background:var(--pink);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.msg{min-height:64px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;font-weight:800;margin-bottom:14px}
+.steps{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:12px 16px}
+.steps h3{font-size:19px;margin:0 0 4px}
+.steps ol{margin:0;padding-left:22px;font:700 20px "Baloo 2",sans-serif;min-height:30px}
+.how{font-size:15px;color:var(--mute);margin:10px 0 0}
+</style>
+<section id="play"><div class="wrap">
+  <div class="intro">
+    <h1>Make 24 training camp</h1>
+    <p>Use all four numbers exactly once with + − × ÷ to make 24. Pick a round, then tap a number, an operation, and another number.</p>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Choose a round"></div>
+  <div class="game">
+    <div>
+      <div class="bar" id="bar"></div>
+      <div class="card" id="card"><div class="mid">24</div></div>
+    </div>
+    <div>
+      <div class="ops" id="ops">
+        <button class="op" data-op="+" aria-pressed="false" aria-label="plus">+</button>
+        <button class="op" data-op="-" aria-pressed="false" aria-label="minus">−</button>
+        <button class="op" data-op="*" aria-pressed="false" aria-label="times">×</button>
+        <button class="op" data-op="/" aria-pressed="false" aria-label="divide">÷</button>
+      </div>
+      <div class="acts">
+        <button class="btn" id="undo">Undo</button>
+        <button class="btn" id="reset">Start over</button>
+        <button class="btn" id="hint">Hint</button>
+        <button class="btn" id="skip">Skip</button>
+        <button class="btn go" id="next" hidden>Next card</button>
+      </div>
+      <div class="msg" id="msg" aria-live="polite">Shuffling cards…</div>
+      <div class="steps"><h3>Your work</h3><ol id="steps"></ol></div>
+      <p class="how">Scoring: 10 points a card, +5 if you solve it in under 30 seconds, −3 for each hint. The third hint shows the full answer and gives 0 points. Every card can be solved with whole numbers, except Master cards, which need fractions.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#tricks{background:var(--card);padding:56px 0;border-block:4px solid var(--line)}
+.lead{max-width:62ch;margin:0 0 24px;font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.trick{background:var(--soft);border:3px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column}
+.trick h3{font-size:23px}
+.trick p{margin:0 0 12px}
+.ex{margin-top:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font:700 18px "Baloo 2",sans-serif}
+.ex small{display:block;font:700 13px Nunito,sans-serif;opacity:.8}
+.big24{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:0 0 28px}
+.big24 div{background:var(--blue);color:#fff;border-radius:14px;padding:10px 12px;font:800 24px "Baloo 2",sans-serif;text-align:center}
+.big24 div small{display:block;font:700 13px Nunito,sans-serif;opacity:.9}
+</style>
+<section id="tricks"><div class="wrap">
+  <h2>Tricks the champions use</h2>
+  <p class="lead">Most cards fall fast once you know 24's "best friends." Memorize these, then learn the moves below. Each example is a real card you can try in the checker.</p>
+  <div class="big24" id="big24"></div>
+  <div class="tgrid" id="tgrid"></div>
+</div></section>
+
+<style>
+#plan{background:var(--blue);color:#fff;padding:56px 0}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:start}
+@media(max-width:820px){.plan{grid-template-columns:minmax(0,1fr)}}
+.plan ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:12px}
+.plan li{counter-increment:s;background:rgba(255,255,255,.12);border-radius:16px;padding:12px 16px 12px 64px;position:relative}
+.plan li::before{content:counter(s);position:absolute;left:14px;top:10px;width:38px;height:38px;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif}
+.plan li b{display:block;font-size:18px}
+.plan .note{background:var(--bg);color:var(--ink);border-radius:20px;padding:20px 22px;font-weight:700}
+.plan .note h3{font-size:24px}
+.plan .note ul{margin:0;padding-left:20px}
+</style>
+<section id="plan"><div class="wrap plan">
+  <div>
+    <h2>Game-day plan</h2>
+    <p style="font-weight:700;margin-top:0">When a card flips, run this checklist in your head. Practice it until it's automatic.</p>
+    <div class="note">
+      <h3>Coach tips</h3>
+      <ul>
+        <li>Times tables to 12 × 12 are the engine. Fast facts mean fast 24s.</li>
+        <li>Practice in short bursts: one round, one Lightning, one Partner Pop a day.</li>
+        <li>Say the answer out loud with "times" and "then," just like you'll explain it to a judge.</li>
+        <li>Rules differ by contest. Check how yours scores, how many cards, and whether paper is allowed.</li>
+      </ul>
+    </div>
+  </div>
+  <ol>
+    <li><b>Look for a best-friend pair</b>3 & 8, 4 & 6, 2 & 12. If you see one, try to "park" the other two numbers.</li>
+    <li><b>Take the biggest number and ask "what's my partner?"</b>Got an 8? Make 3 from the others. Got a 6? Make 4.</li>
+    <li><b>Try adding everything</b>It takes one second and works more often than you'd think.</li>
+    <li><b>Try go-over-and-come-back</b>Make 25 then − 1, 30 then − 6, 27 then − 3.</li>
+    <li><b>Split into two teams</b>Make two numbers from two pairs, then join them: 12 × 2, 4 × 6, 20 + 4.</li>
+    <li><b>Check your answer</b>Every number used exactly once? Parentheses where they belong? Then call it out.</li>
+    <li><b>Stuck for 30 seconds? Let it go</b>Move on calmly. Your brain keeps working in the background.</li>
+  </ol>
+</div></section>
+
+<style>
+#pop{padding:56px 0}
+.popgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){.popgrid{grid-template-columns:minmax(0,1fr)}}
+.popbox{background:var(--card);border:4px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 8px 0 var(--line);text-align:center}
+.popq{font:800 clamp(40px,9vw,64px) "Baloo 2",sans-serif;margin:8px 0 16px}
+.popq span{color:var(--pink)}
+.popopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.popopts .btn{font:800 28px "Baloo 2",sans-serif;min-height:64px}
+.popopts .btn.right{background:var(--good);color:#fff}.popopts .btn.wrong{background:var(--pink);color:#fff}
+.popstat{display:flex;justify-content:center;gap:18px;font-weight:800;margin-top:14px;flex-wrap:wrap}
+</style>
+<section id="pop"><div class="wrap popgrid">
+  <div>
+    <h2>Partner Pop</h2>
+    <p class="lead">A 10-question speed drill for the facts that win 24 rounds: which number teams up with this one to make 24? Champions answer these without thinking. Beat your best time.</p>
+    <button class="btn go" id="popstart">Start Partner Pop</button>
+  </div>
+  <div class="popbox">
+    <div id="popprog" style="font-weight:800">Press start when you're ready</div>
+    <div class="popq" id="popq">8 × <span>?</span> = 24</div>
+    <div class="popopts" id="popopts"></div>
+    <div class="popstat" id="popstat"></div>
+  </div>
+</div></section>
+
+<style>
+#adv{background:var(--ink);color:var(--bg);padding:56px 0}
+#adv .lead{color:var(--bg)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:0 0 40px}
+.mode{background:var(--pink);color:#fff;border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.mode:nth-child(2){background:var(--blue)}.mode:nth-child(3){background:var(--good)}
+.mode h3{font-size:28px;margin:0}.mode p{margin:0;font-weight:700}
+.mode .btn{margin-top:auto;align-self:flex-start;color:var(--ink)}
+.mode small{font-weight:800;opacity:.9}
+#adv .trick{color:var(--ink)}
+#adv h2.sub{margin-top:44px}
+.advgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:12px}
+@media(max-width:820px){.advgrid{grid-template-columns:minmax(0,1fr)}}
+#adv .popbox{color:var(--ink)}
+.jcard{display:flex;justify-content:center;gap:10px;margin:10px 0 18px;flex-wrap:wrap}
+.jcard b{width:68px;height:68px;border-radius:50%;border:4px solid var(--line);background:var(--soft);display:grid;place-items:center;font:800 32px "Baloo 2",sans-serif}
+.jfb{min-height:52px;font-weight:700;margin-top:12px}
+.expert{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.expert li{background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.expert li b{font:800 26px "Baloo 2",sans-serif;letter-spacing:4px;flex:1 1 auto}
+.expert details{flex:1 1 100%;font-weight:700}
+.expert summary{cursor:pointer;color:var(--blue);font-weight:800;min-height:28px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;font-size:.62em;line-height:1.05}
+.fr i{font-style:normal}.fr i:first-child{border-bottom:3px solid currentColor;padding:0 2px}
+</style>
+<section id="adv"><div class="wrap">
+  <h2>Advanced training</h2>
+  <p class="lead">For students who already clear Champion cards in under 30 seconds. These cards need fractions, other targets and speed without hints, and they come with the tricks that solve the hardest cards in the deck.</p>
+  <div class="modes">
+    <div class="mode"><small>Round M</small><h3>Master</h3><p>Five cards that can only be solved with fractions, like 3, 3, 8, 8. Tiles show fractions as you make them.</p><button class="btn" data-start="M">Play Master</button></div>
+    <div class="mode"><small>Round T</small><h3>Targets</h3><p>Make 36, 48, 18 or 60 instead of 24. It trains you to spot factor pairs for any number, which makes 24 feel easy.</p><button class="btn" data-start="T">Play Targets</button></div>
+    <div class="mode"><small>Round G</small><h3>Gauntlet</h3><p>Ten tough cards: Thinker, Champion and Master mixed. No hints, and each skip adds 60 seconds. Beat your best time.</p><button class="btn" data-start="G">Run the Gauntlet</button></div>
+  </div>
+
+  <h2>Expert tricks</h2>
+  <p class="lead">The moves that crack cards most players call impossible.</p>
+  <div class="tgrid" id="advtricks"></div>
+
+  <div class="advgrid">
+    <div>
+      <h2 class="sub">24 or no way?</h2>
+      <p class="lead">Top players know in seconds when a card can't be done, so they don't waste time on it. Ten cards: decide whether each one can make 24 (fractions allowed). Half are impossible.</p>
+      <div class="popbox">
+        <div id="jprog" style="font-weight:800">Press start when you're ready</div>
+        <div class="jcard" id="jcard"><b>?</b><b>?</b><b>?</b><b>?</b></div>
+        <div class="acts" style="justify-content:center" id="jbtns">
+          <button class="btn go" id="jstart">Start</button>
+        </div>
+        <div class="jfb" id="jfb" aria-live="polite"></div>
+        <div class="popstat" id="jstat"></div>
+      </div>
+    </div>
+    <div>
+      <h2 class="sub">Famous hard cards</h2>
+      <p class="lead">Cards that stump adults. Try each on paper first, then press Play to solve it on the board.</p>
+      <ul class="expert" id="expert"></ul>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#check{background:var(--card);padding:56px 0;border-top:4px solid var(--line)}
+.checkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:820px){.checkgrid{grid-template-columns:minmax(0,1fr)}}
+.nums{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.nums input{width:72px;height:72px;text-align:center;font:800 32px "Baloo 2",sans-serif;border:3px solid var(--line);border-radius:16px;background:var(--soft);color:var(--ink)}
+.out{background:var(--soft);border:3px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:700;min-height:60px}
+.out .ans{font:800 26px "Baloo 2",sans-serif;color:var(--blue)}
+.sheet{list-style:none;padding:0;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sheet li{background:var(--soft);border:3px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center}
+.sheet li b{font:800 24px "Baloo 2",sans-serif;letter-spacing:3px;display:block}
+.sheet details{font-size:14px}.sheet summary{cursor:pointer;color:var(--blue);font-weight:800;min-height:28px}
+select{font:inherit;font-weight:800;min-height:46px;border:3px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);padding:0 10px}
+footer{padding:26px 0;font-weight:700;font-size:15px}
+</style>
+<section id="check"><div class="wrap checkgrid">
+  <div>
+    <h2>Check a card</h2>
+    <p style="margin:0">Practicing with real cards or a worksheet? Type the four numbers to see if they make 24 and one way to do it.</p>
+    <div class="nums">
+      <input id="n0" inputmode="numeric" maxlength="2" aria-label="First number" value="8">
+      <input id="n1" inputmode="numeric" maxlength="2" aria-label="Second number" value="5">
+      <input id="n2" inputmode="numeric" maxlength="2" aria-label="Third number" value="4">
+      <input id="n3" inputmode="numeric" maxlength="2" aria-label="Fourth number" value="6">
+    </div>
+    <div class="acts"><button class="btn go" id="solve">Find a way</button><button class="btn" id="tryit">Play this card</button></div>
+    <div class="out" id="out" aria-live="polite"></div>
+  </div>
+  <div>
+    <h2>Practice sheet</h2>
+    <p style="margin:0">Ten fresh cards for the bus ride or a class warm-up. Answers stay hidden until you open them.</p>
+    <div class="acts" style="margin-top:14px">
+      <select id="sheetlvl" aria-label="Sheet level"><option value="1">Warm-up</option><option value="2" selected>Builder</option><option value="3">Thinker</option><option value="4">Champion</option><option value="M">Master (fractions)</option></select>
+      <button class="btn go" id="sheetnew">New sheet</button>
+      <button class="btn" id="sheetcopy">Copy sheet</button>
+    </div>
+    <ul class="sheet" id="sheet"></ul>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Make 24 training camp · Your stars and best scores are saved in this browser only.</div></footer>
+
+<script>
+{
+const SYM={'+':'+','-':'−','*':'×','/':'÷'};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+const R=(n,d=1)=>{const g=gcd(n,d);return d<0?{n:-n/g,d:-d/g}:{n:n/g,d:d/g}};
+const fs=r=>r.d===1?String(r.n):r.n+'/'+r.d;
+function op2(a,b,op,neg){
+  if(op==='+')return R(a.n*b.d+b.n*a.d,a.d*b.d);
+  if(op==='*')return R(a.n*b.n,a.d*b.d);
+  if(op==='-'){const n=a.n*b.d-b.n*a.d;return n<0&&!neg?null:R(n,a.d*b.d)}
+  if(!b.n)return null;
+  return R(a.n*b.d,a.d*b.n);
+}
+function solveAll(nums,o={}){
+  const t=o.t||24,frac=!!o.frac,neg=!!o.neg,limit=o.limit||1e9,out=[];
+  const wrap=x=>x.leaf?x.e:'('+x.e+')';
+  const rec=items=>{
+    if(out.length>=limit)return;
+    if(items.length===1){const v=items[0].v;if(v.d===1&&v.n===t)out.push(items[0]);return}
+    for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+      const a=items[i],b=items[j],rest=items.filter((_,k)=>k!==i&&k!==j);
+      for(const [x,y,op] of [[a,b,'+'],[a,b,'*'],[a,b,'-'],[b,a,'-'],[a,b,'/'],[b,a,'/']]){
+        const v=op2(x.v,y.v,op,neg);
+        if(!v||(!frac&&v.d!==1))continue;
+        rec([...rest,{v,e:wrap(x)+' '+SYM[op]+' '+wrap(y),st:[...x.st,...y.st,fs(x.v)+' '+SYM[op]+' '+fs(y.v)+' = '+fs(v)],d:x.d+y.d+(op==='/'?1:0),m:x.m+y.m+(op==='*'?1:0),s:x.s+y.s+(op==='-'?1:0),f:x.f+y.f+(v.d!==1?1:0),leaf:false}]);
+        if(out.length>=limit)return;
+      }
+    }
+  };
+  rec(nums.map(n=>({v:R(n),e:String(n),st:[],d:0,m:0,s:0,f:0,leaf:true})));
+  return out;
+}
+const cost=s=>s.f*8+s.d*5+s.s*1.5+s.m+(s.st.some(t=>/= 0$/.test(t))?0.5:0)+s.e.length/100;
+const best=sols=>sols.reduce((a,b)=>cost(b)<cost(a)?b:a);
+const POOLS={"1":"1118 1126 1127 1129 1135 1136 1137 1138 1139 1144 1145 1146 1147 1148 1149 1155 1156 1157 1158 1166 1169 1188 1225 1226 1227 1228 1229 1234 1235 1236 1237 1238 1239 1244 1245 1246 1247 1248 1249 1255 1256 1257 1258 1259 1266 1267 1268 1278 1279 1289 1333 1334 1335 1336 1338 1339 1344 1345 1347 1348 1349 1356 1357 1358 1359 1366 1367 1368 1369 1377 1378 1388 1444 1446 1447 1448 1449 1455 1457 1458 1459 1466 1467 1468 1469 1477 1478 1479 1488 1489 1556 1559 1567 1568 1578 1579 1588 1589 1599 1666 1669 1679 1688 1689 1699 1779 1788 1789 1799 1888 1889 2224 2228 2229 2233 2234 2237 2238 2239 2245 2246 2247 2248 2249 2255 2256 2258 2259 2267 2268 2277 2278 2288 2289 2333 2335 2336 2337 2339 2344 2345 2346 2347 2348 2349 2355 2356 2357 2358 2359 2366 2368 2369 2377 2378 2379 2388 2399 2444 2445 2446 2447 2448 2449 2455 2456 2457 2458 2459 2466 2467 2468 2469 2477 2479 2488 2489 2499 2557 2559 2566 2567 2568 2577 2579 2589 2666 2667 2668 2669 2678 2679 2688 2699 2778 2788 2789 2888 2889 2899 3334 3336 3337 3338 3345 3346 3347 3348 3349 3356 3359 3367 3369 3378 3379 3389 3399 3444 3445 3446 3447 3448 3455 3456 3457 3458 3459 3466 3469 3477 3478 3479 3489 3499 3556 3557 3558 3566 3567 3569 3578 3579 3588 3589 3599 3666 3667 3668 3669 3677 3678 3679 3689 3699 3777 3778 3788 3789 3799 3888 3899 3999 4444 4446 4447 4448 4449 4455 4457 4458 4468 4469 4478 4479 4488 4489 4555 4556 4559 4567 4568 4569 4577 4578 4579 4589 4666 4667 4668 4669 4677 4678 4688 4699 4778 4788 4789 4888 4889 5556 5559 5566 5567 5568 5577 5578 5589 5667 5668 5678 5679 5688 5689 5699 5779 5788 5789 5888 5889 6666 6668 6669 6679 6689 6799 6888 7889","2":"1128 1134 1224 1233 1269 1288 1337 1445 1566 1569 2223 2225 2227 2235 2236 2244 2257 2266 2269 2338 2367 2389 2478 2578 2588 2689 3333 3335 3344 3357 3368 3449 3468 3568 3688 3889 4456 4566 4689 5669 6889","3":"1168 1277 1379 1389 1399 2558 2569 3339 3355 3366 3559 3779 4445 4557 4558 4588 4599 4679 4777 4799 4899 5555 5588 5599 5666 5677 6688 6789 6899","4":"111c 113c 126c 127a 133b 136a 137c 138a 13cc 144a 145b 146c 155c 15ab 15ac 15ad 15bb 15bc 15cc 166a 168c 169d 16ac 16bc 16bd 16cc 16cd 177c 17cc 17cd 17dd 188b 19bc 1aac 1acc 1bbc 1bcd 1ccc 1cdd 227a 22ab 22ad 22bc 22cd 233a 234c 236b 238c 244b 244d 248b 248d 249c 24cc 256c 258c 25aa 25ad 266b 266d 267c 26bc 26cd 277d 27ac 27cc 288b 289c 28bb 28dd 299b 299d 29aa 29dd 2aab 2bbb 2bcc 2ccd 2ddd 333b 337d 339b 33ad 344c 346d 347c 348d 349b 34ac 355c 357d 358c 35aa 35bc 35cc 35cd 366b 367a 36aa 36bb 36dd 377c 379d 37bb 37dd 388a 388c 38ab 38ac 38bc 39aa 39bb 39cc 39dd 3bbc 3ccc 3cdd 444a 447d 44aa 44bc 456b 456c 458a 459c 45aa 45ac 45dd 466a 467c 469a 46ab 46bc 46cd 478a 47aa 47bb 47dd 488b 488d 48bb 48cc 48dd 49ac 4abc 555c 557a 558a 55aa 55ad 55bb 55dd 568c 568d 569b 56aa 56ac 56bb 56dd 579c 57aa 57cc 5aab 5aac 5aad 5abb 5bcc 666a 666c 667b 669d 66bc 66cd 678c 67ac 689b 68bc 699a 6abc 6acd 6bbc 6bcc 6ccc 6ccd 6cdd 777c 77ad 788a 788d 789a 789c 78ab 79cc 7acd 7ccd 888b 889c 88ad 88bc 88cd 899c 89ac 8acc 8acd 999c 99ad 9bcc 9bcd aaac aaad aabc aacd accc addd bbbc cddd","M":"1346 1456 1555 1668 18cc 22bb 22dd 235c 24aa 255a 277a 3377 3388 4477 557b 577b","X":"1111 1112 1113 1114 1115 1116 1117 1119 111a 1122 1123 1124 1125 1133 114b 114d 1159 115a 115b 115c 115d 1167 116a 116b 116d 1177 1178 1179 117b 117c 117d 1189 118a 118b 118c 118d 1199 119a 119b 119c 11aa 11ab 1222 1223 125b 127d 128b 128c 1299 129a 12aa 133d 1355 137b 13ad 13bd 144d 147a 148a 1499 14ad 14bb 14bc 14bd 14cd 14dd 1557 1558 1577 15bd 15cd 15dd 1667 1677 1678 167d 169b 16aa 16ab 16bb 16dd 1777 1778 177d 178d 17aa 17ab 17bb 17bc 17bd 188d 1899 189a 18aa 18bb 18cd 18dd 1999 199a 199b 199d 19aa 19ab 19cd 19dd 1aaa 1aab 1aad 1abb 1abd 1add 1bbb 1ddd 2222 2226 225d 2279 227b 228b 228d 2299 229d 22ac 2334 239b 23ab 247d 249b 24bd 24cd 2555 2556 257c 2599 259d 25bb 25bd 25dd 2677 269d 26bb 26dd 2777 2779 278a 2799 279c 27ad 27bb 27bd 27dd 28bd 2999 299a 29bc 29cc 2aaa 2acc 2add 333d 334a 3358 335b 337a 338b 33aa 33ab 33ac 33bb 33dd 3467 347d 3488 349a 34ab 34bb 34dd 3555 355a 355d 3577 358a 359b 35bd 367b 368b 36ad 377b 378a 37ac 37bd 388d 38ad 38bd 3aaa 3aab 3aad 3abb 3acc 3acd 3add 3bbb 3bbd 3bcd 3bdd 3ddd 444d 4459 4466 4467 447b 4499 449a 449d 44ab 44bb 44dd 455b 455c 455d 459b 466b 466d 467b 467d 468b 469b 46ad 46bd 4779 477a 477c 477d 47ad 48ad 4999 499b 499d 49aa 49bd 49cd 49dd 4aaa 4aad 4abb 4add 4bbb 4bbc 4bbd 4bcc 4bdd 4ccd 4cdd 4ddd 5557 5558 555a 555b 555d 5569 556a 556c 556d 5579 557c 557d 559c 559d 55ac 566b 566d 567a 567b 568b 5777 5778 577c 577d 578b 578c 578d 5799 57bc 57cd 588b 588c 5899 589a 58aa 58ad 58bb 58cd 58dd 5999 599a 599d 59ac 59bb 59bc 59dd 5aaa 5abc 5abd 5acc 5bbb 5bbc 5bbd 5bcd 5bdd 5ccc 5ccd 5cdd 5ddd 6667 666d 6677 6678 667d 6699 66aa 66ab 66bb 66dd 6777 6778 6779 677c 677d 6788 678d 679a 679b 679d 67ab 67dd 688d 68aa 68cd 6999 699d 69aa 69ad 69bb 69dd 6aab 6aac 6abb 6abd 6add 6bbb 6bbd 6bdd 6ddd 7777 7778 7779 777a 777b 777d 7788 7789 778a 778c 778d 7799 779b 779c 779d 77aa 77ab 77ac 77bb 77dd 7888 7899 789b 78ac 78bb 78dd 7999 799a 799b 799c 79aa 79ad 79bd 79cd 7aaa 7aad 7abb 7abc 7add 7bbb 7bbc 7bbd 7bcc 7bcd 7bdd 7ccc 7cdd 7ddd 8888 8889 8899 889a 88aa 88ab 88bb 88dd 8999 899a 899b 899d 89aa 89ab 89dd 8aaa 8aab 8aad 8abc 8abd 8bbb 8bbc 8bbd 8bcd 8bdd 8ccc 8ccd 8cdd 8ddd 9999 999a 999b 999d 99aa 99ab 99ac 99bb 99dd 9aaa 9aab 9aac 9abb 9add 9bbc 9bbd 9ccd 9cdd 9ddd aaaa aaab aabb aadd abbb abdd bbbb bbdd dddd"};
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const P={};for(const k in POOLS)P[k]=POOLS[k].split(' ').map(w=>[...w].map(c=>parseInt(c,16)));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pickN=(pool,n)=>shuffle(pool).slice(0,n);
+const rnd=a=>a[Math.random()*a.length|0];
+const showR=r=>r.d===1?String(r.n):`<span class="fr"><i>${r.n}</i><i>${r.d}</i></span>`;
+
+/* ---------- tricks ---------- */
+const BIG=[['3 × 8','best friends'],['4 × 6','best friends'],['2 × 12','double 12'],['1 × 24','the 1 trick'],['12 + 12','twin twelves'],['20 + 4','add up'],['18 + 6','add up'],['16 + 8','add up'],['25 − 1','over and back'],['30 − 6','over and back'],['27 − 3','over and back'],['48 ÷ 2','half of 48']];
+$('big24').innerHTML=BIG.map(([a,b])=>`<div>${a}<small>${b}</small></div>`).join('');
+const card=(t,p,c,a)=>`<article class="trick"><h3>${t}</h3><p>${p}</p><div class="ex"><small>Card: ${c}</small>${a}</div></article>`;
+const TRICKS=[
+  ['Hunt for best friends','Scan the card for 3 & 8 or 4 & 6 first. Then find a way to make the other two numbers vanish.','3, 8, 2, 2','(2 ÷ 2) × 3 × 8 = 24'],
+  ['Make the missing partner','Have an 8? Make a 3 from the other numbers. Have a 6? Make a 4.','8, 5, 4, 6','8 × (5 + 4 − 6) = 8 × 3 = 24'],
+  ['Six needs a four','A 6 on the card is great news. Build a 4 from the rest and multiply.','6, 2, 9, 7','6 × (9 − 7 + 2) = 6 × 4 = 24'],
+  ['Just add it up','Before anything fancy, add all four. It takes one second.','9, 7, 6, 2','9 + 7 + 6 + 2 = 24'],
+  ['Twenty plus a little','Make 20, 18 or 16, then add the 4, 6 or 8 you still need.','5, 4, 2, 2','5 × 4 + 2 + 2 = 20 + 4 = 24'],
+  ['Go over, then come back','Make 25, 27, 30 or 36, then subtract the right amount.','6, 5, 3, 3','6 × 5 − 3 − 3 = 30 − 6 = 24'],
+  ['The 1 is a free pass','Multiplying or dividing by 1 changes nothing, so a 1 never ruins a card.','4, 6, 1, 1','4 × 6 × 1 × 1 = 24'],
+  ['Two teams','Split the card into two pairs, make a number with each pair, then join them.','7, 5, 3, 1','(7 + 5) × (3 − 1) = 12 × 2 = 24'],
+  ['Shrink with ÷','Divide a big number to make a helper like 3 or 4.','9, 3, 8, 1','(9 ÷ 3) × 8 × 1 = 3 × 8 = 24'],
+  ['Park the twins','Two of the same number make 0 (subtract) or 1 (divide). Add the 0 or multiply by the 1.','3, 8, 7, 7','3 × 8 + (7 − 7) = 24'],
+  ['Double the twelve','Make 12 any way you can, then double it with a 2, or add another 12.','3, 4, 2, 1','3 × 4 × 2 × 1 = 12 × 2 = 24'],
+  ['Work backwards','Ask: what could the LAST step be? If it is × 3, you need an 8 from the other numbers.','9, 4, 3, 3','3 × (9 − 4 + 3) = 3 × 8 = 24']
+];
+$('tgrid').innerHTML=TRICKS.map(t=>card(...t)).join('');
+const ADV=[
+  ['Divide by a fraction','Dividing by a small fraction makes a number BIGGER. 6 ÷ ¼ = 24, 8 ÷ ⅓ = 24, 12 ÷ ½ = 24.','1, 3, 4, 6','6 ÷ (1 − 3 ÷ 4) = 6 ÷ ¼ = 24'],
+  ['Make one-third','Some cards need 8 ÷ ⅓. Hunt for a way to make ⅓ from the other numbers.','3, 3, 8, 8','8 ÷ (3 − 8 ÷ 3) = 8 ÷ ⅓ = 24'],
+  ['Just under, then multiply','Make 24 ÷ 5 or 24 ÷ 7 as a fraction, then multiply back. 4⅘ × 5 = 24.','1, 5, 5, 5','(5 − 1 ÷ 5) × 5 = 24/5 × 5 = 24'],
+  ['Sevenths','The same idea with 7s: 4 − 4/7 = 24/7, and 24/7 × 7 = 24.','4, 4, 7, 7','(4 − 4 ÷ 7) × 7 = 24'],
+  ['Big-number division','Know the big cousins of 24: 48 ÷ 2, 72 ÷ 3, 96 ÷ 4, 120 ÷ 5, 144 ÷ 6, 168 ÷ 7, 192 ÷ 8.','12, 12, 8, 2','12 × 12 ÷ (8 − 2) = 144 ÷ 6 = 24'],
+  ['Near-miss products','Memorize products close to 24: 5×5 = 25, 13×2 = 26, 9×3 = 27, 7×4 = 28. Then trim the extra.','7, 4, 2, 2','7 × 4 − 2 − 2 = 28 − 4 = 24'],
+  ['Spot the impossible','If the numbers are tiny, test the biggest you could make. Below 24 means skip the card right away.','1, 1, 2, 2','Best is (1 + 2) × (1 + 2) = 9. Impossible!'],
+  ['Find a second way','Solved it? Solve it again a different way. This builds flexible thinking faster than anything else.','2, 3, 4, 6','2 × 6 + 3 × 4 = 24 · (6 − 3) × 2 × 4 = 24 · 4 × (3 + 6 ÷ 2) = 24']
+];
+$('advtricks').innerHTML=ADV.map(t=>card(...t)).join('');
+
+/* ---------- game ---------- */
+const MODES=[
+  {id:'1',name:'Warm-up',sub:'+ and − mostly',count:5},
+  {id:'2',name:'Builder',sub:'lots of ×',count:5},
+  {id:'3',name:'Thinker',sub:'needs ÷',count:5},
+  {id:'4',name:'Champion',sub:'numbers to 13',count:5},
+  {id:'L',name:'Lightning',sub:'3 minutes',count:0},
+  {id:'M',name:'Master',sub:'fractions',count:5,adv:1},
+  {id:'T',name:'Targets',sub:'not just 24',count:5,adv:1},
+  {id:'G',name:'Gauntlet',sub:'10 cards, no hints',count:10,adv:1}
+];
+const ORDER=MODES.map(m=>m.id);
+const modeOf=id=>MODES.find(m=>m.id===id);
+let stars=store.get('m24-stars',{}),bestL=store.get('m24-light',0),bestG=store.get('m24-gauntlet',0);
+const G={mode:'1',list:[],idx:0,slots:[],sel:-1,op:null,hist:[],steps:[],hints:0,t0:0,score:0,solved:0,res:[],won:false,over:false,endAt:0,hintTotal:0,gStart:0,pen:0};
+const pz=(n,t=24,f=false)=>({n,t,f});
+function genTarget(){
+  for(;;){
+    const t=rnd([12,18,30,32,36,40,42,48,60]),n=[0,0,0,0].map(()=>1+(Math.random()*9|0));
+    const s=solveAll(n,{t});
+    if(s.length&&s.some(x=>x.m>=1))return pz(n,t);
+  }
+}
+function makeList(m){
+  if(m==='M')return pickN(P.M,5).map(n=>pz(n,24,true));
+  if(m==='T')return [0,0,0,0,0].map(genTarget);
+  if(m==='G')return shuffle([...pickN(P[3],4).map(n=>pz(n)),...pickN(P[4],3).map(n=>pz(n)),...pickN(P.M,3).map(n=>pz(n,24,true))]);
+  if(m==='L')return [];
+  return pickN(P[m],5).map(n=>pz(n));
+}
+function renderChips(){
+  $('chips').innerHTML=MODES.map(m=>{
+    const extra=m.id==='L'?(bestL?`best ${bestL}`:m.sub):m.id==='G'&&bestG?`best ${fmt(bestG)}`:(stars[m.id]?'★'.repeat(stars[m.id])+'☆'.repeat(3-stars[m.id]):m.sub);
+    const label=m.adv?'Advanced: ':m.id==='L'?'':'Round '+m.id+': ';
+    return `<button class="chip${m.adv?' advchip':''}" data-mode="${m.id}" aria-pressed="${G.mode===m.id}">${label}${m.name}<small>${extra}</small></button>`;
+  }).join('');
+}
+function startMode(m,list){
+  G.mode=m;G.idx=0;G.score=0;G.solved=0;G.res=[];G.over=false;G.hintTotal=0;G.pen=0;G.gStart=Date.now();
+  if(m==='L')G.endAt=Date.now()+180000;
+  G.list=list||makeList(m);
+  renderChips();loadPuzzle();
+}
+function curPuzzle(){return G.mode==='L'?pz(rnd(P[rnd(['1','2','3'])])):G.list[G.idx]}
+function loadPuzzle(){
+  G.cur=curPuzzle();
+  const nums=shuffle(G.cur.n);
+  G.best=best(solveAll(nums,{t:G.cur.t,frac:G.cur.f}));
+  G.slots=nums.map(n=>({...R(n),made:false}));
+  G.sel=-1;G.op=null;G.hist=[];G.steps=[];G.hints=0;G.won=false;G.t0=Date.now();
+  say(G.cur.t!==24?`New target! Use all four numbers to make ${G.cur.t}.`:G.cur.f?'Master card: fractions are allowed. Use all four numbers to make 24.':'Use all four numbers to make 24. Tap a number to start.');
+  render();
+}
+function say(t){$('msg').textContent=t}
+function fmt(ms){const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function clockText(){return G.mode==='L'?fmt(G.endAt-Date.now()):G.mode==='G'?fmt(Date.now()-G.gStart+G.pen):fmt(Date.now()-G.t0)}
+function renderBar(){
+  const m=modeOf(G.mode);
+  let h=`<span>${m.name}</span>`;
+  if(m.count){
+    h+=`<span class="pill">Card ${Math.min(G.idx+1,m.count)} of ${m.count}</span><span class="dots">${Array.from({length:m.count},(_,i)=>`<i class="${G.res[i]||(i===G.idx&&!G.over?'now':'')}"></i>`).join('')}</span>`;
+  }else h+=`<span class="pill">Solved ${G.solved}</span>`;
+  if(G.mode!=='G')h+=`<span class="pill">Score ${G.score}</span>`;
+  h+=`<span class="pill" id="clock">${clockText()}</span>`;
+  if(G.mode==='G'&&G.pen)h+=`<span class="pill">+${G.pen/1000}s penalty</span>`;
+  $('bar').innerHTML=h;
+}
+function render(){
+  renderBar();
+  const c=$('card');
+  if(G.over){c.innerHTML=endHTML();return}
+  const t=G.cur.t;
+  c.innerHTML=`<div class="mid">${t}</div>`+G.slots.map((s,i)=>s?`<button class="slot p${i}${s.made?' made':''}${G.sel===i?' sel':''}${G.won&&s.d===1&&s.n===t?' win':''}" data-i="${i}" aria-label="number ${fs(s)}">${showR(s)}</button>`:`<span class="slot p${i} empty" aria-hidden="true"></span>`).join('');
+  document.querySelectorAll('.op').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.op===G.op)));
+  $('steps').innerHTML=G.steps.map(s=>`<li>${s}</li>`).join('');
+  $('undo').disabled=!G.hist.length||G.won;$('reset').disabled=!G.hist.length||G.won;
+  $('hint').disabled=G.won||G.mode==='G';$('skip').disabled=G.won;
+  $('hint').textContent=G.mode==='G'?'No hints':'Hint';
+  $('next').hidden=!(G.won&&G.mode!=='L');
+}
+function starsFor(){
+  if(G.mode==='L')return G.solved>=8?3:G.solved>=5?2:G.solved>=2?1:0;
+  if(G.mode==='G'){const tm=Date.now()-G.gStart+G.pen;return G.solved===10&&tm<300000?3:G.solved>=8?2:G.solved>=5?1:0}
+  return G.solved===5&&G.hintTotal<=1?3:G.solved>=4?2:G.solved>=2?1:0;
+}
+function endHTML(){
+  const st=G.endStars;let title='Round complete!',line;
+  if(G.mode==='L'){title="Time's up!";line=`You solved ${G.solved} cards for ${G.score} points. Best: ${bestL}.`}
+  else if(G.mode==='G'){title='Gauntlet finished!';line=`${G.solved} of 10 solved in ${fmt(G.endTime)} (penalties included).${bestG?' Best full run: '+fmt(bestG)+'.':''}`}
+  else line=`You solved ${G.solved} of ${modeOf(G.mode).count} cards for ${G.score} points.`;
+  const nx=ORDER[ORDER.indexOf(G.mode)+1];
+  return `<div class="endpanel"><div><h3 style="font-size:34px">${title}</h3><div class="stars" aria-label="${st} of 3 stars">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><p style="font-weight:700">${line}</p><div class="acts" style="justify-content:center"><button class="btn" data-again="1">Play again</button>${nx?`<button class="btn go" data-go="${nx}">Next: ${modeOf(nx).name}</button>`:''}</div></div></div>`;
+}
+function endRound(){
+  if(G.over)return;
+  G.over=true;G.endStars=starsFor();G.endTime=Date.now()-G.gStart+G.pen;
+  if(G.mode==='L'){if(G.score>bestL){bestL=G.score;store.set('m24-light',bestL)}}
+  else{
+    if(G.mode==='G'&&G.solved===10&&(!bestG||G.endTime<bestG)){bestG=G.endTime;store.set('m24-gauntlet',bestG)}
+    if(G.endStars>(stars[G.mode]||0)){stars[G.mode]=G.endStars;store.set('m24-stars',stars)}
+  }
+  renderChips();render();
+  say(G.solved?'Great work! Check the Tricks and Expert tricks sections for new moves, then play again.':'Tough round. Try an easier round or a hint, or warm up with Partner Pop.');
+}
+function tapSlot(i){
+  if(G.won||G.over||!G.slots[i])return;
+  if(G.sel===-1||G.sel===i){G.sel=G.sel===i?-1:i;G.op=null;say(G.sel===-1?'Tap a number.':'Now pick + − × or ÷.');render();return}
+  if(!G.op){G.sel=i;say('Now pick + − × or ÷.');render();return}
+  const a=G.slots[G.sel],b=G.slots[i],op=G.op;
+  if(op==='/'&&!b.n){say("You can't divide by zero. Try another pair.");return}
+  const r=op2(a,b,op,false);
+  if(!r){say(`${fs(a)} − ${fs(b)} goes below zero. Pick the bigger number first.`);return}
+  if(r.d!==1&&!G.cur.f){say(`${fs(a)} ÷ ${fs(b)} doesn't divide evenly. Try a different pair. (Fractions are only allowed on Master cards.)`);return}
+  G.hist.push({slots:G.slots.map(s=>s&&{...s}),steps:[...G.steps]});
+  G.steps.push(`${fs(a)} ${SYM[op]} ${fs(b)} = ${fs(r)}`);
+  G.slots[i]={...r,made:true};G.slots[G.sel]=null;G.sel=-1;G.op=null;
+  const left=G.slots.filter(Boolean);
+  if(left.length===1){
+    if(left[0].d===1&&left[0].n===G.cur.t)win();
+    else say(`You made ${fs(left[0])}, not ${G.cur.t}. Press Undo and try another path.`);
+  }else say(`${fs(a)} ${SYM[op]} ${fs(b)} = ${fs(r)}. Keep going!`);
+  render();
+}
+function win(){
+  G.won=true;G.solved++;
+  const secs=(Date.now()-G.t0)/1000;
+  const pts=G.hints>=3?0:Math.max(2,(G.cur.f?15:10)+(secs<30?5:0)-3*G.hints);
+  G.score+=pts;
+  if(G.mode!=='L')G.res[G.idx]='win';
+  const cheers=['Nailed it!','Awesome!','Champion move!','You got it!','Super solve!'];
+  say(G.mode==='G'?`${rnd(cheers)} Solved in ${Math.round(secs)} seconds.`:`${rnd(cheers)} +${pts} points in ${Math.round(secs)} seconds.`);
+  if(G.mode==='L')setTimeout(()=>{if(!G.over)loadPuzzle()},900);
+}
+function next(){
+  G.idx++;
+  if(G.mode!=='L'&&G.idx>=G.list.length){endRound();return}
+  loadPuzzle();
+}
+$('card').addEventListener('click',e=>{
+  const s=e.target.closest('.slot[data-i]');if(s){tapSlot(+s.dataset.i);return}
+  if(e.target.closest('[data-again]')){startMode(G.mode);return}
+  const g=e.target.closest('[data-go]');if(g)startMode(g.dataset.go);
+});
+$('ops').addEventListener('click',e=>{
+  const b=e.target.closest('.op');if(!b||G.won||G.over)return;
+  if(G.sel===-1){say('Tap a number first, then the operation.');return}
+  G.op=G.op===b.dataset.op?null:b.dataset.op;
+  say(G.op?`${fs(G.slots[G.sel])} ${SYM[G.op]} … now tap the second number.`:'Pick + − × or ÷.');render();
+});
+$('undo').onclick=()=>{const h=G.hist.pop();if(!h)return;G.slots=h.slots;G.steps=h.steps;G.sel=-1;G.op=null;say('Undone. Try a different move.');render()};
+$('reset').onclick=()=>{if(!G.hist.length)return;const h=G.hist[0];G.slots=h.slots;G.steps=[];G.hist=[];G.sel=-1;G.op=null;say('Fresh start with the same card.');render()};
+$('hint').onclick=()=>{
+  if(G.mode==='G')return;
+  G.hints++;G.hintTotal++;const b=G.best,last=b.st[b.st.length-1];
+  if(G.hints===1)say(`Hint 1: the last step can be ${last}. Can you build those two numbers?`);
+  else if(G.hints===2)say(`Hint 2: start with ${b.st[0]}. Then aim for ${last}.`);
+  else say(`Answer: ${b.e} = ${G.cur.t}. Try entering it yourself to lock it in.`);
+};
+$('skip').onclick=()=>{
+  if(G.over)return;
+  if(G.mode!=='L')G.res[G.idx]='skip';
+  if(G.mode==='G')G.pen+=60000;
+  next();
+};
+$('next').onclick=next;
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)startMode(c.dataset.mode)});
+document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{startMode(b.dataset.start);$('play').scrollIntoView()});
+setInterval(()=>{
+  if(G.over||!G.cur)return;
+  const c=$('clock');if(!c)return;
+  if(G.mode==='L'){c.textContent=clockText();if(G.endAt-Date.now()<=0)endRound()}
+  else if(G.mode==='G'||!G.won)c.textContent=clockText();
+},250);
+
+/* ---------- Partner Pop ---------- */
+const PP={i:0,score:0,t0:0,on:false,q:null,lock:false};
+let popBest=store.get('m24-pop',0);
+function popQ(){
+  const k=Math.random();let txt,ans;
+  if(k<.45){const n=rnd([1,2,3,4,6,8,12]);ans=24/n;txt=`${n} × <span>?</span> = 24`}
+  else if(k<.75){const n=12+(Math.random()*11|0);ans=24-n;txt=`${n} + <span>?</span> = 24`}
+  else{const n=25+(Math.random()*12|0);ans=n-24;txt=`${n} − <span>?</span> = 24`}
+  const opts=new Set([ans]);while(opts.size<4){const d=ans+rnd([-3,-2,-1,1,2,3,4]);if(d>0)opts.add(d)}
+  PP.q={ans};$('popq').innerHTML=txt;
+  $('popopts').innerHTML=shuffle([...opts]).map(o=>`<button class="btn" data-a="${o}">${o}</button>`).join('');
+  $('popprog').textContent=`Question ${PP.i+1} of 10`;
+  $('popstat').innerHTML=`<span>Right: ${PP.score}</span>${popBest?`<span>Best: ${popBest}/10</span>`:''}`;
+}
+$('popstart').onclick=()=>{PP.i=0;PP.score=0;PP.t0=Date.now();PP.on=true;popQ()};
+$('popopts').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||!PP.on||PP.lock)return;
+  const ok=+b.dataset.a===PP.q.ans;if(ok)PP.score++;
+  b.classList.add(ok?'right':'wrong');
+  if(!ok)document.querySelector(`#popopts [data-a="${PP.q.ans}"]`).classList.add('right');
+  PP.lock=true;
+  setTimeout(()=>{PP.lock=false;PP.i++;
+    if(PP.i<10)popQ();
+    else{PP.on=false;const secs=Math.round((Date.now()-PP.t0)/1000);if(PP.score>popBest){popBest=PP.score;store.set('m24-pop',popBest)}
+      $('popprog').textContent='Finished!';$('popq').innerHTML=`${PP.score}<span>/10</span>`;$('popopts').innerHTML='';
+      $('popstat').innerHTML=`<span>${secs} seconds</span><span>Best: ${popBest}/10</span><span>${PP.score>=9?'Lightning fast!':'Press start to go again'}</span>`;}
+  },ok?350:900);
+});
+
+/* ---------- 24 or no way ---------- */
+const J={i:0,score:0,t0:0,list:[],answered:false};
+let jBest=store.get('m24-judge',0);
+function jShow(){
+  const c=J.list[J.i];J.answered=false;
+  $('jprog').textContent=`Card ${J.i+1} of 10`;
+  $('jcard').innerHTML=c.n.map(x=>`<b>${x}</b>`).join('');
+  $('jbtns').innerHTML='<button class="btn go" data-j="1">Can make 24</button><button class="btn" data-j="0">Impossible</button>';
+  $('jfb').textContent='';$('jstat').innerHTML=`<span>Right: ${J.score}</span>${jBest?`<span>Best: ${jBest}/10</span>`:''}`;
+}
+$('jbtns').addEventListener('click',e=>{
+  if(e.target.closest('#jstart')||e.target.closest('[data-jagain]')){
+    J.i=0;J.score=0;J.t0=Date.now();
+    J.list=shuffle([...pickN([...P[3],...P[4],...P.M],5).map(n=>({n:shuffle(n),ok:true})),...pickN(P.X.filter(n=>n.some(x=>x>4)),5).map(n=>({n:shuffle(n),ok:false}))]);
+    jShow();return;
+  }
+  if(e.target.closest('[data-jnext]')){J.i++;
+    if(J.i<10){jShow();return}
+    const secs=Math.round((Date.now()-J.t0)/1000);if(J.score>jBest){jBest=J.score;store.set('m24-judge',jBest)}
+    $('jprog').textContent='Finished!';$('jcard').innerHTML=`<b>${J.score}</b>`;$('jfb').textContent=`${J.score} of 10 right in ${secs} seconds. ${J.score>=9?'Expert instincts!':'Keep training your eye.'}`;
+    $('jbtns').innerHTML='<button class="btn go" data-jagain="1">Play again</button>';$('jstat').innerHTML=`<span>Best: ${jBest}/10</span>`;return;
+  }
+  const b=e.target.closest('[data-j]');if(!b||J.answered)return;
+  J.answered=true;const c=J.list[J.i],said=b.dataset.j==='1',right=said===c.ok;if(right)J.score++;
+  const why=c.ok?`It works: ${best(solveAll(c.n,{frac:true})).e} = 24.`:'No way exists, even with fractions.';
+  $('jfb').textContent=(right?'Correct! ':'Not quite. ')+why;
+  $('jbtns').innerHTML=`<button class="btn go" data-jnext="1">${J.i<9?'Next card':'See score'}</button>`;
+  $('jstat').innerHTML=`<span>Right: ${J.score}</span>`;
+});
+
+/* ---------- famous cards ---------- */
+const FAMOUS=[[3,3,8,8],[1,5,5,5],[1,3,4,6],[4,4,7,7],[1,6,6,8],[1,4,5,6],[3,3,7,7],[1,8,12,12],[2,5,5,10],[6,9,9,10]];
+$('expert').innerHTML=FAMOUS.map((n,i)=>{const f=!solveAll(n,{limit:1}).length;return `<li><b>${n.join(' ')}</b><button class="btn" data-fam="${i}">Play</button><details><summary>Show answer</summary>${best(solveAll(n,{frac:f})).e} = 24${f?' (needs fractions)':''}</details></li>`}).join('');
+$('expert').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fam]');if(!b)return;
+  const n=FAMOUS[+b.dataset.fam],f=!solveAll(n,{limit:1}).length;
+  startMode('M',[pz(n,24,f),...pickN(P.M.filter(x=>x.join()!==[...n].sort((a,b)=>a-b).join()),4).map(x=>pz(x,24,true))]);
+  say('Famous card loaded as card 1 of a Master round. Fractions allowed. Go!');
+  $('play').scrollIntoView();
+});
+
+/* ---------- checker + sheet ---------- */
+const readNums=()=>[0,1,2,3].map(i=>parseInt($('n'+i).value,10));
+$('solve').onclick=()=>{
+  const n=readNums();
+  if(n.some(x=>!(x>=1&&x<=99))){$('out').textContent='Type four whole numbers from 1 to 99.';return}
+  let s=solveAll(n),f=false;
+  if(!s.length){s=solveAll(n,{frac:true});f=true}
+  if(!s.length){$('out').innerHTML='No way to make 24, even with fractions. This card is impossible, so skip it!';return}
+  const b=best(s),ways=new Set(s.map(x=>x.e)).size;
+  $('out').innerHTML=`<div class="ans">${b.e} = 24</div><div>Steps: ${b.st.join(', then ')}</div><div style="color:var(--mute);font-size:15px">${f?'This card needs fractions (Master level). ':''}About ${ways} ways found (some are just reorderings).</div>`;
+};
+$('tryit').onclick=()=>{
+  const n=readNums();
+  if(n.some(x=>!(x>=1&&x<=99))){$('out').textContent='Type four whole numbers from 1 to 99.';return}
+  const f=!solveAll(n,{limit:1}).length;
+  if(f&&!solveAll(n,{frac:true,limit:1}).length){$('out').textContent='That card has no answer, so it can’t be played.';return}
+  startMode(f?'M':'2',[pz(n,24,f),...pickN(f?P.M:P[2],4).map(x=>pz(x,24,f))]);
+  say(`Your card is loaded as card 1 of a ${f?'Master':'Builder'} round. Go!`);
+  $('play').scrollIntoView();
+};
+let sheet=[];
+function newSheet(){
+  const lv=$('sheetlvl').value,f=lv==='M';
+  sheet=pickN(P[lv],10).map(n=>({n:shuffle(n),a:best(solveAll(n,{frac:f})).e}));
+  $('sheet').innerHTML=sheet.map(c=>`<li><b>${c.n.join(' ')}</b><details><summary>Answer</summary>${c.a} = 24</details></li>`).join('');
+}
+$('sheetnew').onclick=newSheet;$('sheetlvl').onchange=newSheet;
+$('sheetcopy').onclick=async e=>{
+  const t='Make 24 practice sheet\n\n'+sheet.map((c,i)=>`${i+1}.  ${c.n.join('  ')}`).join('\n')+'\n\nAnswers\n'+sheet.map((c,i)=>`${i+1}.  ${c.a} = 24`).join('\n');
+  try{await navigator.clipboard.writeText(t);e.target.textContent='Copied!'}catch(err){e.target.textContent='Copy blocked'}
+  setTimeout(()=>e.target.textContent='Copy sheet',1500);
+};
+
+/* ---------- start ---------- */
+startMode('1');newSheet();$('solve').click();
+}
+</script>
+</body>
+</html>
